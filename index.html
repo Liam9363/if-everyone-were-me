@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>전 인류가 나라면</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="80억 명이 전부 당신이었다면, 인류는 지금 어디쯤 와 있을까요? 상식 16문제로 알아보세요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="전 인류가 나라면">
+<meta property="og:description" content="80억 명이 전부 당신이었다면, 인류는 지금 어디쯤 와 있을까요?">
+<meta name="theme-color" content="#a9d3ea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="start" class="screen">
+  <header>
+    <h1>전 인류가<br>나라면</h1>
+    <p>구석기부터 지금까지, 80억 명이 전부 당신이었다면 인류는 어디쯤 와 있을까요?</p>
+  </header>
+  <div id="scene" aria-hidden="true"></div>
+  <footer>
+    <button id="go" class="main">인류 시작하기</button>
+    <small>16문제 · 약 3분 · 가입 없음</small>
+  </footer>
+</main>
+
+<main id="quiz" class="screen" hidden>
+  <nav>
+    <button id="back">이전</button>
+    <progress id="bar" max="16" value="0" aria-label="진행률"></progress>
+    <span id="count"></span>
+  </nav>
+  <h2 id="question" tabindex="-1"></h2>
+  <div id="options"></div>
+</main>
+
+<main id="climb" class="screen" hidden>
+  <div id="shaft" aria-hidden="true"></div>
+  <div id="plaque"><p>80억 명의 당신이 회의 중입니다…</p><b id="ticker"></b></div>
+</main>
+
+<main id="result" class="screen" hidden>
+  <header>
+    <p id="who">인류 보고서</p>
+    <h2 id="headline" tabindex="-1"></h2>
+    <p id="pace"></p>
+  </header>
+  <div id="strata"></div>
+  <section id="verdict">
+    <p id="punchline"></p>
+    <div id="mine">
+      <button id="share" class="main">내 인류 공유하기</button>
+      <button id="image">이미지로 저장</button>
+      <button id="again">다시 하기</button>
+    </div>
+    <div id="theirs" hidden>
+      <button id="try" class="main">내 인류 확인하기</button>
+    </div>
+    <details id="answers"><summary>정답 보기</summary><ol></ol></details>
+    <small>재미로 보는 상식 테스트이며, 지능을 측정하지 않습니다.</small>
+  </section>
+</main>
+
+<div id="toast" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
