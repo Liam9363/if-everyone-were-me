@@ -1,16 +1,38 @@
-import { DOMAINS, POINTS, YEARS, PUNCHLINES, BALANCED } from './content.js';
+import { DOMAINS, TIERS, YEARS, PUNCHLINES, BALANCED } from './content.js';
 
-export const AVERAGE_TOTAL = 24; // 추정값. 실제 응답이 쌓이면 보정한다.
+export const AVERAGE_TOTAL = 24; // 영역 평균 6점 × 4
+export const QUIZ_LENGTH = DOMAINS.length * TIERS.reduce((n, t) => n + t.count, 0);
 const GAP = 3;
 
-// 출제 순서: 쉬운 문제부터, 영역은 번갈아.
-export const ORDER = POINTS.flatMap((_, i) => DOMAINS.map((_, d) => ({ d, i })));
+function shuffle(list, rand) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
-// answers: ORDER와 같은 순서로 고른 보기의 위치
-export function levelsOf(answers) {
+// 문제은행에서 16문제를 뽑는다. 쉬운 문제부터 내고, 영역은 라운드마다 섞는다.
+// seen: 이미 풀어본 문제 id. 안 풀어본 문제를 먼저 낸다.
+export function drawQuiz(seen = new Set(), rand = Math.random) {
+  return TIERS.flatMap(({ key, points, count }) => {
+    const picks = DOMAINS.map(({ questions }, d) => {
+      const all = shuffle(questions[key].map((raw, n) => ({ id: `${d}-${key}-${n}`, d, points, raw })), rand);
+      return [...all.filter((x) => !seen.has(x.id)), ...all.filter((x) => seen.has(x.id))].slice(0, count);
+    });
+    return Array.from({ length: count }, (_, i) => shuffle(picks.map((p) => p[i]), rand)).flat();
+  }).map(({ raw: [q, options, fixed], ...rest }) => {
+    const o = fixed === undefined ? shuffle(options, rand) : options;
+    return { ...rest, q, o, a: o.indexOf(options[fixed ?? 0]) };
+  });
+}
+
+// picks: quiz와 같은 순서로 고른 보기의 위치
+export function levelsOf(quiz, picks) {
   const levels = DOMAINS.map(() => 0);
-  ORDER.forEach(({ d, i }, n) => {
-    if (answers[n] === DOMAINS[d].questions[i].a) levels[d] += POINTS[i];
+  quiz.forEach(({ d, a, points }, n) => {
+    if (picks[n] === a) levels[d] += points;
   });
   return levels;
 }
@@ -29,7 +51,10 @@ export function paceOf(total) {
 export function punchlineOf(levels) {
   const hi = Math.max(...levels);
   const lo = Math.min(...levels);
-  if (hi - lo < GAP) return BALANCED;
+  if (hi - lo < GAP) {
+    const total = levels.reduce((a, b) => a + b, 0);
+    return BALANCED.find((b) => total <= b.max).text;
+  }
   return PUNCHLINES[DOMAINS[levels.indexOf(hi)].name][DOMAINS[levels.indexOf(lo)].name];
 }
 

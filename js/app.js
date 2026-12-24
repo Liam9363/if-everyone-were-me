@@ -1,13 +1,15 @@
-import { DOMAINS, LAYERS } from './content.js';
-import { ORDER, levelsOf, report, yearAt, encode, decode } from './logic.js';
+import { LAYERS } from './content.js';
+import { QUIZ_LENGTH, drawQuiz, levelsOf, report, yearAt, encode, decode } from './logic.js';
 import { drawScene } from './scene.js';
 import { drawCard } from './card.js';
 
 const $ = (id) => document.getElementById(id);
-const SAVE = 'if-everyone-were-me:answers';
+const SAVE = 'if-everyone-were-me:quiz';
+const SEEN = 'if-everyone-were-me:seen';
 const OPTION_LAYERS = [2, 3, 4, 5];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+let quiz = [];
 let answers = [];
 let current = null;
 let locked = false;
@@ -19,14 +21,21 @@ function show(id) {
 
 // 새로고침해도 풀던 문제로 돌아온다
 function save() {
-  try { sessionStorage.setItem(SAVE, JSON.stringify(answers)); } catch { /* 저장이 막힌 브라우저 */ }
+  try { sessionStorage.setItem(SAVE, JSON.stringify({ quiz, answers })); } catch { /* 저장이 막힌 브라우저 */ }
 }
 function restore() {
   try {
-    const a = JSON.parse(sessionStorage.getItem(SAVE));
-    if (Array.isArray(a) && a.length <= ORDER.length && a.every((n) => [0, 1, 2, 3].includes(n))) return a;
-  } catch { /* 무시 */ }
-  return [];
+    const s = JSON.parse(sessionStorage.getItem(SAVE));
+    if (s.quiz.length === QUIZ_LENGTH && s.answers.length <= QUIZ_LENGTH) ({ quiz, answers } = s);
+  } catch { /* 저장된 것이 없음 */ }
+}
+
+// 다시 할 때 새로운 문제가 먼저 나오도록 풀어본 문제를 기억한다
+function readSeen() {
+  try { return new Set(JSON.parse(localStorage.getItem(SEEN))); } catch { return new Set(); }
+}
+function markSeen(id) {
+  try { localStorage.setItem(SEEN, JSON.stringify([...readSeen().add(id)])); } catch { /* 저장이 막힌 브라우저 */ }
 }
 
 function el(tag, text, cls) {
@@ -45,11 +54,10 @@ function toast(text) {
 
 function ask() {
   const n = answers.length;
-  const { d, i } = ORDER[n];
-  const { q, o } = DOMAINS[d].questions[i];
+  const { q, o } = quiz[n];
   locked = false;
   $('bar').value = n + 1;
-  $('count').textContent = `${n + 1} / ${ORDER.length}`;
+  $('count').textContent = `${n + 1} / ${quiz.length}`;
   $('question').textContent = q;
   $('options').replaceChildren(...o.map((label, k) => {
     const b = el('button', label);
@@ -68,14 +76,16 @@ function pick(button, k) {
   locked = true;
   button.classList.add('picked');
   setTimeout(() => {
+    markSeen(quiz[answers.length].id);
     answers.push(k);
     save();
-    if (answers.length < ORDER.length) ask();
+    if (answers.length < quiz.length) ask();
     else climb();
   }, 220);
 }
 
 function begin() {
+  quiz = drawQuiz(readSeen());
   answers = [];
   save();
   try { history.replaceState(null, '', location.pathname); } catch { /* 주소를 못 바꾸는 미리보기 화면 */ }
@@ -84,7 +94,7 @@ function begin() {
 
 // 구석기부터 내 시대까지 올라간다
 function climb() {
-  const r = report(levelsOf(answers));
+  const r = report(levelsOf(quiz, answers));
   $('shaft').replaceChildren(...LAYERS.map((l) => {
     const d = el('div');
     d.style.background = l.bg;
@@ -131,8 +141,7 @@ function showResult(r, mine) {
   $('theirs').hidden = mine;
   $('answers').open = false;
   if (mine) {
-    $('answers').lastElementChild.replaceChildren(...ORDER.map(({ d, i }, n) => {
-      const { q, o, a } = DOMAINS[d].questions[i];
+    $('answers').lastElementChild.replaceChildren(...quiz.map(({ q, o, a }, n) => {
       const li = el('li', q);
       const ok = answers[n] === a;
       li.append(el('span', ok ? `${o[a]} (맞음)` : `정답 ${o[a]}, 내 답 ${o[answers[n]]}`, ok ? 'ok' : 'no'));
@@ -198,7 +207,7 @@ $('image').onclick = saveImage;
 
 drawScene($('scene'));
 const friend = decode(new URLSearchParams(location.search).get('r'));
-answers = restore();
+restore();
 if (friend) showResult(report(friend), false);
-else if (answers.length === ORDER.length) showResult(report(levelsOf(answers)), true);
+else if (quiz.length && answers.length === quiz.length) showResult(report(levelsOf(quiz, answers)), true);
 else if (answers.length) ask();
