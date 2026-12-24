@@ -166,7 +166,7 @@ async function share() {
 async function saveImage() {
   $('image').disabled = true;
   try {
-    const blob = await drawCard(current, location.host);
+    const blob = await drawCard(current, (location.host + location.pathname).replace(/(index\.html)?$/, '').replace(/\/$/, ''));
     const file = new File([blob], '내-인류.png', { type: 'image/png' });
     // 휴대폰은 공유 창에서 사진 저장이나 인스타그램을 고른다
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {

@@ -28,4 +28,11 @@ npm test    # 점수, 연도, 문구 검사 (Node 22 이상)
 
 - 응답 수집: 서버로 아무것도 보내지 않습니다. 공유 링크의 `?r=1632`는 과학, 제도, 문화, 종교 점수이므로, 지인 테스트에서는 링크를 받아 평균을 낼 수 있습니다.
 - 카카오톡 전용 버튼: 지금은 휴대폰의 기본 공유 창을 씁니다. 전용 카드는 카카오 앱 키와 서비스 주소가 필요합니다.
-- 링크 미리보기 이미지: 서비스 주소가 정해지면 추가합니다.
+
+## 배포
+
+GitHub Pages가 `main` 브랜치의 최상위 폴더를 그대로 보여줍니다. `main`에 올리면 자동으로 반영됩니다.
+설정: Settings → Pages → Source `Deploy from a branch` → `main`, `/ (root)`
+
+주소: https://liam9363.github.io/if-everyone-were-me/
+주소를 바꾸면 `index.html`의 `og:url`과 `og:image`도 함께 바꿔야 합니다.
